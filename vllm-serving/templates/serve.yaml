@@ -1,0 +1,89 @@
+{{- include "vllm-serving.validate" . }}
+{{- if eq .Values.mode "serve" }}
+# vLLM OpenAI-compatible server on .Values.port. One Service in front of all
+# replicas.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    {{- include "vllm-serving.labels" . | nindent 4 }}
+    # Scraped by the cluster-wide `metrics-enabled` ServiceMonitor (port `http`,
+    # /metrics every 1s) - terraform/scrape-configs/.
+    metrics: enabled
+spec:
+  ports:
+    - name: http
+      port: {{ .Values.port }}
+      protocol: TCP
+      targetPort: http
+  selector:
+    {{- include "vllm-serving.selectorLabels" . | nindent 4 }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    {{- include "vllm-serving.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicas }}
+  # A replica can take tens of minutes to become ready (a node launch, the
+  # weights sync, a Neuron graph compiled on a cache miss): past the default
+  # 10 min, the Deployment would report "progress deadline exceeded" while
+  # still starting up.
+  progressDeadlineSeconds: 3600
+  # Accelerator nodes have no spare devices for a surge pod.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "vllm-serving.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "vllm-serving.labels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      serviceAccountName: {{ .Values.serviceAccounts.serve }}
+      {{- include "vllm-serving.scheduling" . | nindent 6 }}
+      {{- include "vllm-serving.podClaims" . | nindent 6 }}
+      initContainers:
+        {{- include "vllm-serving.modelDownload" . | nindent 8 }}
+      containers:
+        - name: vllm
+          image: {{ .Values.image }}
+          imagePullPolicy: IfNotPresent
+          command: ["vllm", "serve", {{ include "vllm-serving.modelDir" . | quote }}, "--host", "0.0.0.0", "--port", {{ .Values.port | quote }}]
+          args:
+            {{- range include "vllm-serving.engineArgs" . | fromJsonArray }}
+            - {{ . | quote }}
+            {{- end }}
+          ports:
+            - containerPort: {{ .Values.port }}
+              protocol: TCP
+              name: http
+          # Readiness only (no liveness): Ready once /health answers, i.e. after
+          # the model loads (+ compiles, on a Neuron cache miss: minutes to
+          # tens of minutes). No liveness probe, so a slow warmup never
+          # restarts the pod.
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 60
+          resources:
+            {{- include "vllm-serving.resources" . | trim | nindent 12 }}
+          env:
+            {{- include "vllm-serving.env" . | nindent 12 }}
+          volumeMounts:
+            {{- include "vllm-serving.volumeMounts" . | nindent 12 }}
+      terminationGracePeriodSeconds: 10
+      volumes:
+        {{- include "vllm-serving.volumes" . | nindent 8 }}
+{{- end }}

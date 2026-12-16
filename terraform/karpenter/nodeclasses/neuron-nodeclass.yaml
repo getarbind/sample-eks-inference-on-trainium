@@ -1,0 +1,42 @@
+apiVersion: karpenter.k8s.aws/v1
+kind: EC2NodeClass
+metadata:
+  name: neuron
+spec:
+  amiFamily: AL2023
+  amiSelectorTerms:
+    - name: ${neuron_ami_name}
+  instanceStorePolicy: RAID0
+  blockDeviceMappings:
+    - deviceName: /dev/xvda
+      ebs:
+        deleteOnTermination: true
+        encrypted: true
+        volumeSize: 500Gi
+        volumeType: gp3
+  role: "${node_role}"
+  # Only the node security group, like the managed node group: the EKS cluster
+  # security group carries the same kubernetes.io/cluster tag, and the AWS Load
+  # Balancer Controller won't register pods whose ENI has two tagged groups.
+  securityGroupSelectorTerms:
+    - tags:
+        karpenter.sh/discovery: "${name}"
+  subnetSelectorTerms:
+    - tags:
+        karpenter.sh/discovery: "${name}"
+        kubernetes.io/role/internal-elb: "1"
+  # Reservation IDs of the var.capacity_blocks_nodepools entries with hardware = neuron.
+  # Karpenter only launches into one for a NodePool on capacity-type "reserved"
+  # (the generated Capacity Block pools), so dynamic pools are unaffected.
+%{ if length(neuron_capacity_reservation_ids) > 0 ~}
+  capacityReservationSelectorTerms:
+%{ for id in neuron_capacity_reservation_ids ~}
+    - id: ${id}
+%{ endfor ~}
+%{ endif ~}
+  tags:
+    karpenter.sh/discovery: "${name}"
+    aws-neuron: "true"
+    # Exempt from the account's SpringClean auto-stop/delete sweep (see eks.tf).
+    auto-stop: "no"
+    auto-delete: "no"
