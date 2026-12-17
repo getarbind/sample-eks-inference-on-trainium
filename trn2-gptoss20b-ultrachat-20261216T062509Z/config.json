@@ -1,0 +1,276 @@
+{
+  "run_id": "20261216T062758Z",
+  "label": "gpt-oss-trn2-tp4-perf",
+  "args": {
+    "base_url": "http://gpt-oss-trn2-tp4-perf.default.svc.cluster.local:8080",
+    "model": "/tmp/models/gpt-oss-20b",
+    "label": "gpt-oss-trn2-tp4-perf",
+    "dataset": "s3://demo-neuron-eks-model-storage-905418310510-us-east-2/datasets/ultrachat200k/ultrachat_test_sft.jsonl",
+    "concurrency": "1,2,4,8,16,32",
+    "duration": 300.0,
+    "level_warmup": "auto",
+    "ramp_up": 0,
+    "max_prompts": 0,
+    "num_requests": 0,
+    "min_requests": 16,
+    "warmup": 2,
+    "max_tokens": 512,
+    "max_input_tokens": 1024,
+    "temperature": 0.0,
+    "reasoning_effort": "low",
+    "ignore_eos": false,
+    "slo_ttft_ms": 1000,
+    "slo_tpot_ms": 50,
+    "device_hourly_usd": 2.23,
+    "devices": 1,
+    "deployment_info": "/bench/deployment.json",
+    "prometheus_url": "http://kube-prometheus-stack-prometheus.monitoring:9090",
+    "sample_interval": 2,
+    "timeout": 1800,
+    "seed": 0,
+    "out": "/results",
+    "s3_uri": "s3://demo-neuron-eks-model-storage-905418310510-us-east-2/benchmarks/longbench-v2/gpt-oss-trn2-tp4-perf/trn2-gptoss20b-ultrachat-20261216T062509Z/",
+    "dataset_name": "UltraChat (first user turn)"
+  },
+  "client": {
+    "host": "lb2-gpt-oss-trn2-tp4-perf-20261216t062509z-5s6mh",
+    "python": "3.14.6",
+    "httpx": "0.28.1"
+  },
+  "max_model_len": 8192,
+  "server_models": {
+    "object": "list",
+    "data": [
+      {
+        "id": "/tmp/models/gpt-oss-20b",
+        "object": "model",
+        "created": 1797402478,
+        "owned_by": "vllm",
+        "root": "/tmp/models/gpt-oss-20b",
+        "parent": null,
+        "max_model_len": 8192,
+        "permission": [
+          {
+            "id": "modelperm-95262ac79d28a179",
+            "object": "model_permission",
+            "created": 1797402478,
+            "allow_create_engine": false,
+            "allow_sampling": true,
+            "allow_logprobs": true,
+            "allow_search_indices": false,
+            "allow_view": true,
+            "allow_fine_tuning": false,
+            "organization": "*",
+            "group": null,
+            "is_blocking": false
+          }
+        ]
+      }
+    ]
+  },
+  "server_version": "{\"version\":\"0.29.0\"}",
+  "server_cache_config": {
+    "_block_size_resolved": "True",
+    "block_size": "128",
+    "cache_dtype": "auto",
+    "enable_prefix_caching": "False",
+    "engine": "0",
+    "gpu_memory_utilization": "0.8",
+    "is_attention_free": "False",
+    "kv_cache_dtype_skip_layers": "[]",
+    "kv_cache_layout": "None",
+    "kv_cache_max_concurrency": "57.12162162162162",
+    "kv_cache_memory_bytes": "None",
+    "kv_cache_size_tokens": "467940",
+    "kv_offloading_backend": "native",
+    "kv_offloading_size": "None",
+    "kv_sharing_fast_prefill": "False",
+    "mamba_block_size": "None",
+    "mamba_cache_dtype": "auto",
+    "mamba_cache_mode": "none",
+    "mamba_page_size_padded": "None",
+    "mamba_ssm_cache_dtype": "auto",
+    "num_cpu_blocks": "None",
+    "num_gpu_blocks": "4227",
+    "num_gpu_blocks_override": "None",
+    "prefix_cache_retention_interval": "0",
+    "prefix_caching_hash_algo": "sha256",
+    "prefix_match_unit": "None",
+    "replayssm_buffer_len": "16",
+    "skip_page_size_padded": "None",
+    "sliding_window": "None",
+    "use_kda_recoverssm": "False",
+    "use_replayssm": "False",
+    "user_specified_block_size": "True",
+    "user_specified_mamba_block_size": "False"
+  },
+  "deployment": {
+    "release": "gpt-oss-trn2-tp4-perf",
+    "values": {
+      "awsCliImage": "amazon/aws-cli",
+      "bench": {
+        "jobTtlSeconds": 14400,
+        "numPrompts": "",
+        "numRuns": 1,
+        "serverReadyTimeoutSeconds": 3600,
+        "slo": {
+          "tpot": 50,
+          "ttft": 1000
+        },
+        "sloPercent": 95,
+        "workloadIters": 8,
+        "workloads": [
+          {
+            "inputLen": 512,
+            "name": "in512-out256",
+            "outputLen": 256
+          }
+        ]
+      },
+      "compile": {
+        "cpu": "120",
+        "ephemeralStorage": "100Gi",
+        "jobTtlSeconds": 14400,
+        "memory": "200Gi",
+        "nodepool": "x86-cpu-karpenter",
+        "timeoutSeconds": 10800,
+        "workers": 31
+      },
+      "deviceHourlyUsd": "2.23",
+      "env": {
+        "NEURON_SKIP_EFA_AFFINITY": "1",
+        "VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS": "1200",
+        "VLLM_NEURON_COMPILATION_TIMEOUT": "1200"
+      },
+      "hardware": "neuron",
+      "image": "905418310510.dkr.ecr.us-east-2.amazonaws.com/demo-neuron-eks/vllm-neuron-perf:0826afa2446f",
+      "ingress": {
+        "certificateArn": "",
+        "enabled": false,
+        "groupName": "",
+        "host": "",
+        "idleTimeoutSeconds": 600,
+        "inboundCidrs": "10.0.0.0/16"
+      },
+      "mode": "serve",
+      "model": "gpt-oss-20b",
+      "neuron": {
+        "deviceGroupAttribute": "",
+        "deviceIds": [],
+        "platformTarget": "trn2"
+      },
+      "neuronCache": {
+        "mountPath": "/neuron-cache",
+        "pvc": "neuron-cache"
+      },
+      "nodepool": "",
+      "paths": {
+        "models": "/tmp/models",
+        "nodeLocal": "/mnt/k8s-disks/0"
+      },
+      "podLabels": {},
+      "port": 8080,
+      "region": "us-east-2",
+      "replicas": 1,
+      "resources": {
+        "cpu": "10",
+        "devices": 1,
+        "memory": "112Gi"
+      },
+      "s3Bucket": "demo-neuron-eks-model-storage-905418310510-us-east-2",
+      "serviceAccounts": {
+        "bench": "s3-writer",
+        "compile": "s3-writer",
+        "serve": "s3-reader",
+        "warmup": "s3-reader"
+      },
+      "vllm": {
+        "extraArgs": [
+          "--no-enable-prefix-caching",
+          "--no-disable-hybrid-kv-cache-manager",
+          "--block-size=128",
+          "--additional-config={\"neuron_config\": {\"quantization\": \"fp8\", \"decode_context_length_buckets\": [1024]}}"
+        ],
+        "maxModelLen": 8192,
+        "maxNumBatchedTokens": 512,
+        "maxNumSeqs": 32,
+        "tensorParallelSize": 4
+      },
+      "warmup": {
+        "inputLen": 128,
+        "jobTtlSeconds": 14400,
+        "numPrompts": 32,
+        "outputLen": 32,
+        "timeoutSeconds": 7200,
+        "workers": 4
+      }
+    },
+    "pod": {
+      "name": "gpt-oss-trn2-tp4-perf-687dcfdbdd-lls8v",
+      "start_time": "2026-12-15T05:05:50Z",
+      "image": "905418310510.dkr.ecr.us-east-2.amazonaws.com/demo-neuron-eks/vllm-neuron-perf:0826afa2446f",
+      "image_id": "905418310510.dkr.ecr.us-east-2.amazonaws.com/demo-neuron-eks/vllm-neuron-perf@sha256:e6c4e052b993b2b2ace648ab116b3de33a58294d26e14b71f566041a47f39976",
+      "command": [
+        "vllm",
+        "serve",
+        "/tmp/models/gpt-oss-20b",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8080"
+      ],
+      "args": [
+        "--tokenizer",
+        "/tmp/models/gpt-oss-20b",
+        "--tensor-parallel-size=4",
+        "--max-model-len=8192",
+        "--max-num-seqs=32",
+        "--max-num-batched-tokens=512",
+        "--no-enable-prefix-caching",
+        "--no-disable-hybrid-kv-cache-manager",
+        "--block-size=128",
+        "--additional-config={\"neuron_config\": {\"quantization\": \"fp8\", \"decode_context_length_buckets\": [1024]}}"
+      ],
+      "resources": {
+        "claims": [
+          {
+            "name": "devices"
+          }
+        ],
+        "limits": {
+          "memory": "112Gi"
+        },
+        "requests": {
+          "cpu": "10",
+          "memory": "112Gi"
+        }
+      }
+    },
+    "node": {
+      "name": "ip-10-0-45-152.us-east-2.compute.internal",
+      "provider_id": "aws:///us-east-2b/i-0b0ef688b32afd97d",
+      "instance_type": "trn2.48xlarge",
+      "capacity_type": "reserved",
+      "nodepool": "neuron-trn2",
+      "zone": "us-east-2b",
+      "kubelet": "v1.36.3-eks-cb19647",
+      "kernel": "6.18.44-99.149.amzn2023.x86_64",
+      "os_image": "Amazon Linux 2023.12.20260831"
+    }
+  },
+  "levels": {
+    "1": "300 s",
+    "2": "300 s",
+    "4": "300 s",
+    "8": "300 s",
+    "16": "300 s",
+    "32": "300 s"
+  },
+  "prompts": 22621,
+  "prompt_tokens": {
+    "mean": 218.593430882808,
+    "min": 69,
+    "max": 1024
+  },
+  "truncated": 0
+}
